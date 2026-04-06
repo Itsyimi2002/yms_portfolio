@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import { baseStyles as styles, projects, posts } from "../data/siteData";
@@ -6,6 +7,14 @@ const displayFont = '"Cormorant Garamond", "Georgia", serif';
 const bodyFont = '"Avenir Next", "Helvetica Neue", Arial, sans-serif';
 
 export default function Home() {
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   return (
     <Layout>
       <div style={homeStyles.page}>
@@ -17,22 +26,40 @@ export default function Home() {
               style={homeStyles.heroBanner}
             />
             <div style={homeStyles.nameOverlayWrap}>
-              <h1 style={homeStyles.nameOverlay}>
+              <h1
+                style={{
+                  ...homeStyles.nameOverlay,
+                  ...(isMobile ? homeStyles.nameOverlayMobile : {}),
+                }}
+              >
                 <span style={homeStyles.nameOverlayLine}>YIMI</span>
                 <span style={homeStyles.nameOverlayLine}>SHAO</span>
               </h1>
-              <div style={homeStyles.heroMetaOverlay}>
-                <div style={homeStyles.heroMetaLine}>
-                  <span style={homeStyles.nowrap}>
+
+              {!isMobile && (
+                <div style={homeStyles.heroMetaOverlay}>
+                  <div style={homeStyles.heroMetaLine}>
                     Master of Environmental Studies Student at UPenn
-                  </span>
-                  {" | "}
-                  <span>Sustainability &amp; Data Analysis &amp; GIS</span>
+                  </div>
+                  <div style={homeStyles.heroMetaLine}>
+                    Sustainability &amp; Data Analysis &amp; GIS
+                  </div>
+                  <div style={homeStyles.heroMetaLine}>Philadelphia, PA</div>
                 </div>
-                <div style={homeStyles.heroMetaLine}>Philadelphia, PA</div>
-              </div>
+              )}
             </div>
           </div>
+          {isMobile && (
+            <div style={homeStyles.mobileMetaBlock}>
+              <div style={homeStyles.mobileMetaLine}>
+                Master of Environmental Studies Student at UPenn
+              </div>
+              <div style={homeStyles.mobileMetaLine}>
+                Sustainability &amp; Data Analysis &amp; GIS
+              </div>
+              <div style={homeStyles.mobileMetaLine}>Philadelphia, PA</div>
+            </div>
+          )}
 
           <div style={homeStyles.heroTextSection}>
 
@@ -136,50 +163,58 @@ const homeStyles = {
     display: "flex",
     flexDirection: "column",
     gap: "22px",
-    paddingTop: "30px",
+    paddingTop: "20px",
     paddingBottom: "42px",
     fontFamily: bodyFont,
+    width: "100%",
+    alignItems: "center",
   },
   heroBannerWrap: {
     position: "relative",
     width: "100%",
-    maxWidth: "760px",
+    maxWidth: "1280px",
+    margin: "0 auto",
     fontFamily: bodyFont,
-    overflow: "visible",
+    overflow: "hidden",
+    borderRadius: "4px",
   },
   heroBanner: {
     width: "100%",
     height: "auto",
-    objectFit: "contain",
-    borderRadius: 0,
     display: "block",
+    objectFit: "cover",
+    margin: "0 auto",
     background: "transparent",
   },
   nameOverlayWrap: {
     position: "absolute",
     inset: 0,
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-end",
-    justifyContent: "center",
     pointerEvents: "none",
-    padding: "24px 72px 24px 24px",
-    transform: "translate(20px, -30px)",
   },
   nameOverlay: {
+    position: "absolute",
+    right: "clamp(12px, 4vw, 72px)",
+    top: "50%",
+    transform: "translateY(-52%)",
     margin: 0,
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    fontSize: "96px",
-    lineHeight: 0.85,
+    fontSize: "clamp(34px, 9vw, 140px)",
+    lineHeight: 0.84,
     fontWeight: 600,
-    letterSpacing: "-0.02em",
+    letterSpacing: "-0.03em",
     color: "#111",
     textAlign: "center",
     fontFamily: displayFont,
-    textShadow: "0 2px 10px rgba(255,255,255,0.18)",
-    transform: "translateY(14px)",
+    textShadow: "0 2px 10px rgba(255,255,255,0.16)",
+  },
+  nameOverlayMobile: {
+    right: "18px",
+    top: "50%",
+    transform: "translateY(-50%)",
+    fontSize: "clamp(30px, 10vw, 56px)",
+    lineHeight: 0.86,
   },
   nameOverlayLine: {
     display: "block",
@@ -187,37 +222,66 @@ const homeStyles = {
     textAlign: "center",
   },
   heroMetaOverlay: {
-    marginTop: "10px",
+    position: "absolute",
+    left: "50%",
+    bottom: "clamp(10px, 2.2vw, 24px)",
+    transform: "translateX(-50%)",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "6px",
+    textAlign: "center",
+    fontFamily: bodyFont,
+    width: "min(94%, 760px)",
+  },
+  heroMetaLine: {
+    fontSize: "clamp(11px, 1.8vw, 15px)",
+    lineHeight: 1.45,
+    color: "#f8f8f6",
+    fontWeight: 600,
+    textAlign: "center",
+    fontFamily: bodyFont,
+    width: "100%",
+    textShadow:
+      "0 2px 8px rgba(0,0,0,0.22), 0 0 0 rgba(0,0,0,0), 0 3px 0 rgba(92,92,92,0.72), 0 0 14px rgba(92,92,92,0.42)",
+  },
+  mobileMetaBlock: {
+    marginTop: "14px",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
     gap: "4px",
     textAlign: "center",
-    fontFamily: bodyFont,
     width: "100%",
-    transform: "translate(6px, 105px)",
+    padding: "0 12px",
+    boxSizing: "border-box",
   },
-  heroMetaLine: {
-    fontSize: "14px",
-    lineHeight: 1.5,
-    color: "#ffffff",
+  mobileMetaLine: {
+    fontSize: "clamp(10px, 3.2vw, 14px)",
+    lineHeight: 1.35,
+    color: "#444",
     fontWeight: 600,
     textAlign: "center",
     fontFamily: bodyFont,
+    whiteSpace: "nowrap",
+    letterSpacing: "-0.01em",
     width: "100%",
   },
   heroTextSection: {
-    maxWidth: "920px",
+    maxWidth: "980px",
     width: "100%",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
     fontFamily: bodyFont,
     color: "#222",
+    margin: "0 auto",
+    padding: "0 16px",
+    boxSizing: "border-box",
   },
   textBlock: {
-    marginTop: "20px",
-    maxWidth: "820px",
+    marginTop: "18px",
+    maxWidth: "900px",
     width: "100%",
     display: "flex",
     flexDirection: "column",
@@ -226,16 +290,16 @@ const homeStyles = {
     alignItems: "center",
   },
   introText: {
-    fontSize: "15px",
-    lineHeight: 1.8,
+    fontSize: "clamp(15px, 1.55vw, 18px)",
+    lineHeight: 1.9,
     color: "#444",
     margin: 0,
     textAlign: "center",
     fontFamily: bodyFont,
-    maxWidth: "820px",
+    maxWidth: "860px",
   },
   heroButtonRow: {
-    marginTop: "14px",
+    marginTop: "18px",
     display: "flex",
     gap: "12px",
     justifyContent: "center",
@@ -246,12 +310,12 @@ const homeStyles = {
   linkedinButton: {
     display: "inline-block",
     marginTop: "4px",
-    padding: "9px 14px",
+    padding: "10px 16px",
     background: "#d9d9d6",
     color: "#333",
     textDecoration: "none",
     borderRadius: "9px",
-    fontSize: "12px",
+    fontSize: "13px",
     lineHeight: 1,
     fontFamily: bodyFont,
     fontWeight: 600,
@@ -261,31 +325,17 @@ const homeStyles = {
   secondaryButton: {
     display: "inline-block",
     marginTop: "4px",
-    padding: "9px 14px",
+    padding: "10px 16px",
     background: "#d9d9d6",
     color: "#333",
     textDecoration: "none",
     borderRadius: "9px",
-    fontSize: "12px",
+    fontSize: "13px",
     lineHeight: 1,
     fontFamily: bodyFont,
     fontWeight: 600,
     boxShadow: "0 2px 6px rgba(0,0,0,0.05)",
     textAlign: "center",
-  },
-  infoBlock: {
-    fontSize: "15px",
-    lineHeight: 1.6,
-    color: "#4d4d4d",
-    fontWeight: 600,
-    marginBottom: "8px",
-    textAlign: "left",
-    maxWidth: "700px",
-    fontFamily: bodyFont,
-  },
-  nowrap: {
-    whiteSpace: "nowrap",
-    fontFamily: bodyFont,
   },
   closingWrap: {
     marginTop: "34px",

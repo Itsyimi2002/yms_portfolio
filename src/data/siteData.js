@@ -139,9 +139,10 @@ export const baseStyles = {
   },
   cardGrid: {
     display: "grid",
-    gridTemplateColumns: "repeat(4, 1fr)",
+    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
     gap: "16px",
     fontFamily: trebuchet,
+    alignItems: "start",
   },
   card: {
     minWidth: 0,
@@ -169,7 +170,7 @@ export const baseStyles = {
     alignItems: "flex-start",
     justifyContent: "center",
     paddingTop: "14px",
-    fontSize: "42px",
+    fontSize: "clamp(30px, 6vw, 42px)",
     color: "rgba(255,255,255,0.5)",
     fontWeight: 700,
     letterSpacing: "-0.03em",
@@ -179,14 +180,14 @@ export const baseStyles = {
   cardTitle: {
     marginTop: "12px",
     marginBottom: "8px",
-    fontSize: "15px",
-    lineHeight: 1.45,
+    fontSize: "clamp(15px, 2vw, 18px)",
+    lineHeight: 1.4,
     color: "#222",
     fontFamily: trebuchet,
   },
   cardSummary: {
     margin: 0,
-    fontSize: "13px",
+    fontSize: "clamp(13px, 1.8vw, 15px)",
     lineHeight: 1.7,
     color: "#555",
     fontFamily: trebuchet,

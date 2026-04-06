@@ -1,7 +1,16 @@
+import { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import { baseStyles as styles, trebuchet } from "../data/siteData";
 
 export default function About() {
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   const tools = [
     "Sustainability",
     "Decision Support",
@@ -142,17 +151,51 @@ export default function About() {
 
   return (
     <Layout>
-      <section style={aboutStyles.pageWrap}>
-        <div style={aboutStyles.topMeta}>SUSTAINABILITY · RESEARCH · DECISION-SUPPORT · DATA</div>
+            <section
+        style={{
+          ...aboutStyles.pageWrap,
+          ...(isMobile ? aboutStyles.pageWrapMobile : {}),
+        }}
+      >
+        <div
+          style={{
+            ...aboutStyles.topMeta,
+            ...(isMobile ? aboutStyles.topMetaMobile : {}),
+          }}
+        >
+          SUSTAINABILITY · RESEARCH · DECISION-SUPPORT · DATA
+        </div>
 
         <div style={aboutStyles.editorialHero}>
-          <h1 style={aboutStyles.editorialTitle}>
+          <h1
+            style={{
+              ...aboutStyles.editorialTitle,
+              ...(isMobile ? aboutStyles.editorialTitleMobile : {}),
+            }}
+          >
             <span>ABOUT</span>{" "}
-            <span style={aboutStyles.editorialTitleShift}>ME</span>
+            <span
+              style={{
+                ...aboutStyles.editorialTitleShift,
+                ...(isMobile ? aboutStyles.editorialTitleShiftMobile : {}),
+              }}
+            >
+              ME
+            </span>
           </h1>
 
-          <div style={aboutStyles.editorialContentRow}>
-            <div style={aboutStyles.editorialImageWrap}>
+          <div
+            style={{
+              ...aboutStyles.editorialContentRow,
+              ...(isMobile ? aboutStyles.editorialContentRowMobile : {}),
+            }}
+          >
+            <div
+              style={{
+                ...aboutStyles.editorialImageWrap,
+                ...(isMobile ? aboutStyles.editorialImageWrapMobile : {}),
+              }}
+            >
               <img
                 src="/about-life.jpg"
                 alt="Yimi Shao"
@@ -160,7 +203,12 @@ export default function About() {
               />
             </div>
 
-            <div style={aboutStyles.editorialTextWrap}>
+            <div
+              style={{
+                ...aboutStyles.editorialTextWrap,
+                ...(isMobile ? aboutStyles.editorialTextWrapMobile : {}),
+              }}
+            >
               <p style={aboutStyles.introLead}>
                 I became interested in this field because I kept asking the same question: how can we make better sustainable
                 decisions, not just more ambitious ones?
@@ -184,6 +232,7 @@ export default function About() {
         </div>
       </section>
 
+
       <section style={styles.section}>
         <div style={styles.sectionHead}>
           <h2 style={styles.sectionTitle}>Timeline</h2>
@@ -194,8 +243,18 @@ export default function About() {
           do.
         </p>
 
-        <div style={aboutStyles.timelineWrap}>
-          <div style={aboutStyles.timelineLine} />
+        <div
+          style={{
+            ...aboutStyles.timelineWrap,
+            ...(isMobile ? aboutStyles.timelineWrapMobile : {}),
+          }}
+        >
+          <div
+            style={{
+              ...aboutStyles.timelineLine,
+              ...(isMobile ? aboutStyles.timelineLineMobile : {}),
+            }}
+          />
           {timeline.map((item) => {
             const isLeft = item.side === "left";
             return (
@@ -203,20 +262,35 @@ export default function About() {
                 key={`${item.year}-${item.title}`}
                 style={{
                   ...aboutStyles.timelineItem,
-                  justifyContent: isLeft ? "flex-start" : "flex-end",
-                  marginTop: item.offset,
+                  ...(isMobile ? aboutStyles.timelineItemMobile : {}),
+                  justifyContent: isMobile
+                    ? "flex-start"
+                    : isLeft
+                    ? "flex-start"
+                    : "flex-end",
+                  marginTop: isMobile ? "0px" : item.offset,
                 }}
               >
-                <div style={aboutStyles.timelineNodeWrap}>
+                <div
+                  style={{
+                    ...aboutStyles.timelineNodeWrap,
+                    ...(isMobile ? aboutStyles.timelineNodeWrapMobile : {}),
+                  }}
+                >
                   <div style={aboutStyles.timelineNode} />
                 </div>
 
                 <div
                   style={{
                     ...aboutStyles.timelineCard,
-                    width: item.image ? "calc(46% - 26px)" : "calc(38% - 26px)",
-                    marginLeft: isLeft ? 0 : "auto",
-                    marginRight: isLeft ? "auto" : 0,
+                    ...(isMobile ? aboutStyles.timelineCardMobile : {}),
+                    width: isMobile
+                      ? "calc(100% - 58px)"
+                      : item.image
+                      ? "calc(46% - 26px)"
+                      : "calc(38% - 26px)",
+                    marginLeft: isMobile ? "58px" : isLeft ? 0 : "auto",
+                    marginRight: isMobile ? 0 : isLeft ? "auto" : 0,
                     zIndex: item.link ? 5 : 1,
                   }}
                 >
@@ -334,11 +408,18 @@ const aboutStyles = {
     borderRadius: "4px",
     background: "#ddd",
   },
+
   pageWrap: {
     paddingTop: "20px",
     maxWidth: "980px",
     fontFamily: trebuchet,
+    width: "100%",
+    boxSizing: "border-box",
   },
+  pageWrapMobile: {
+    paddingTop: "8px",
+  },
+  
   topMeta: {
     fontSize: "12px",
     color: "#8a8077",
@@ -347,6 +428,13 @@ const aboutStyles = {
     textTransform: "uppercase",
     fontFamily: trebuchet,
   },
+  topMetaMobile: {
+    fontSize: "11px",
+    lineHeight: 1.55,
+    letterSpacing: "0.12em",
+    marginBottom: "10px",
+  },
+
   editorialTitle: {
     margin: 0,
     fontSize: "132px",
@@ -359,10 +447,21 @@ const aboutStyles = {
     zIndex: 2,
     pointerEvents: "none",
   },
+  editorialTitleMobile: {
+    fontSize: "clamp(64px, 20vw, 112px)",
+    lineHeight: 0.92,
+    letterSpacing: "-0.06em",
+    textAlign: "left",
+  },
+
   editorialTitleShift: {
     display: "inline-block",
     transform: "translateY(30px)",
   },
+  editorialTitleShiftMobile: {
+    transform: "translateY(10px)",
+  },
+
   editorialHero: {
     position: "relative",
     marginTop: "4px",
@@ -377,13 +476,25 @@ const aboutStyles = {
     paddingLeft: "46px",
     fontFamily: trebuchet,
   },
-  editorialImageWrap: {
+  editorialContentRowMobile: {
+    gridTemplateColumns: "1fr",
+    gap: "18px",
+    marginTop: "10px",
+    paddingLeft: "0px",
+  },
+
+    editorialImageWrap: {
     width: "100%",
     position: "relative",
     zIndex: 1,
     overflow: "hidden",
     fontFamily: trebuchet,
   },
+  editorialImageWrapMobile: {
+    maxWidth: "480px",
+    margin: "0 auto",
+  },
+
   editorialImage: {
     width: "100%",
     display: "block",
@@ -392,6 +503,7 @@ const aboutStyles = {
     background: "#ddd",
     marginTop: "8px",
   },
+ 
   editorialTextWrap: {
     minWidth: 0,
     maxWidth: "340px",
@@ -400,6 +512,11 @@ const aboutStyles = {
     position: "relative",
     zIndex: 1,
   },
+  editorialTextWrapMobile: {
+    maxWidth: "100%",
+    paddingTop: "0px",
+  },
+ 
   introLead: {
     margin: "0 0 16px 0",
     fontSize: "14px",
@@ -421,6 +538,10 @@ const aboutStyles = {
     maxWidth: "920px",
     fontFamily: trebuchet,
   },
+  timelineWrapMobile: {
+    marginTop: "18px",
+    padding: "4px 0 4px",
+  },
   timelineLine: {
     position: "absolute",
     top: 0,
@@ -430,12 +551,20 @@ const aboutStyles = {
     background: "#d8d1c7",
     transform: "translateX(-50%)",
   },
+  timelineLineMobile: {
+    left: "22px",
+    transform: "none",
+  },
   timelineItem: {
     position: "relative",
     display: "flex",
     width: "100%",
     minHeight: "88px",
     fontFamily: trebuchet,
+  },
+  timelineItemMobile: {
+    minHeight: "0",
+    marginBottom: "18px",
   },
   timelineNodeWrap: {
     position: "absolute",
@@ -448,6 +577,11 @@ const aboutStyles = {
     alignItems: "center",
     justifyContent: "center",
     zIndex: 2,
+  },
+  timelineNodeWrapMobile: {
+    left: "22px",
+    transform: "translateX(-50%)",
+    top: "14px",
   },
   timelineNode: {
     width: "9px",
@@ -464,6 +598,9 @@ const aboutStyles = {
     minWidth: 0,
     position: "relative",
     fontFamily: trebuchet,
+  },
+  timelineCardMobile: {
+    padding: "2px 0 8px 10px",
   },
   timelineYear: {
     fontSize: "26px",
@@ -495,9 +632,9 @@ const aboutStyles = {
     borderRadius: "2px",
     background: "#ddd",
     objectFit: "cover",
-    
     display: "block",
     marginBottom: "12px",
+    maxWidth: "100%",
   },
 
   timelineMediaWrap: {
