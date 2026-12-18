@@ -23,9 +23,13 @@ export function useLanguage(){
   return [zh,v=>{set(v);localStorage.setItem('ys-language',v?'zh':'en');const url=new URL(location.href);url.searchParams.set('lang',v?'zh':'en');history.replaceState(history.state,'',url)}]
 }
 export function Header({zh,toggle,about=false}){
+  function returnHome(){
+    if(!about)window.dispatchEvent(new Event("ys-home"))
+    window.scrollTo({top:0,behavior:"instant"})
+  }
   return <header className="ys-nav">
-    <Link className="ys-logo" to="/" onClick={()=>window.scrollTo(0,0)}>Yimi Shao</Link>
-    <nav><Link to="/" onClick={()=>window.scrollTo(0,0)} aria-current={!about?'page':undefined}>{zh?'首页':'Home'}</Link>
+    <Link className="ys-logo" to="/" onClick={returnHome}>Yimi Shao</Link>
+    <nav><Link to="/" onClick={returnHome} aria-current={!about?'page':undefined}>{zh?'首页':'Home'}</Link>
       <Link to="/projects">{zh?'项目':'Work'}</Link><Link to="/blog">{zh?'文章':'Blog'}</Link>
       <Link to="/about" aria-current={about?'page':undefined}>{zh?'关于':'About'}</Link>
       <a href="https://www.linkedin.com/in/yimi-shao/">{zh?'联系':'Contact'}</a></nav>
@@ -44,10 +48,10 @@ function useJourney(root,setIndex){
       const rect=host.getBoundingClientRect(),h=stage.clientHeight,w=stage.clientWidth
       const target=clamp(-rect.top/(rect.height-h))*stages.length
       // Follow the scroll continuously, then ease to the nearest stop.
-      const dt=Math.min(48,now-previousTime)
+      const dt=Math.max(1,Math.min(64,now-previousTime))
       previousTime=now
       const goal=motion.matches||rest?Math.round(target):target
-      if(progress<0||motion.matches||Math.abs(goal-progress)<.001)progress=goal
+      if(target===0||progress<0||motion.matches||Math.abs(goal-progress)<.001)progress=goal
       else {
         progress+=(goal-progress)*(1-Math.exp(-dt/115))
         request()
@@ -92,9 +96,17 @@ function useJourney(root,setIndex){
       rest=false;clearTimeout(settle);request()
       settle=setTimeout(()=>{rest=true;request()},150)
     }
+    function resetHome(){
+      cancelAnimationFrame(frame)
+      clearTimeout(settle)
+      frame=0;rest=false;progress=0
+      window.scrollTo({top:0,behavior:'instant'})
+      render(performance.now())
+    }
+    window.addEventListener('ys-home',resetHome)
     window.addEventListener('scroll',moved,{passive:true});window.addEventListener('resize',moved)
     motion.addEventListener('change',request);request()
-    return()=>{observer.disconnect();cancelAnimationFrame(frame);map.dispose();window.removeEventListener('scroll',moved);clearTimeout(settle);window.removeEventListener('resize',moved);motion.removeEventListener('change',request)}
+    return()=>{observer.disconnect();window.removeEventListener('ys-home',resetHome);cancelAnimationFrame(frame);map.dispose();window.removeEventListener('scroll',moved);clearTimeout(settle);window.removeEventListener('resize',moved);motion.removeEventListener('change',request)}
   },[root,setIndex])
 }
 export default function Home(){
