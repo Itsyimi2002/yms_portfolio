@@ -1,22 +1,22 @@
-body:has(.ys),body:has(.ys-about){margin:0;background:#080b14}
-.ys,.ys-about{--gold:#f4c874;--ink:#0b1220;color:#fff;background:var(--ink);font:16px/1.55 'Inter','Helvetica Neue',Arial,sans-serif}
+body:has(.ys),body:has(.ys-about){margin:0;background:#0a1020}
+.ys,.ys-about{--gold:#f4c874;--ink:#0b1220;--serif:'EB Garamond','Songti SC','Noto Serif SC','Source Han Serif SC',STSong,Georgia,serif;--sans:Inter,'PingFang SC','Hiragino Sans GB','Noto Sans SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif;color:#fff;background:var(--ink);font:16px/1.55 var(--sans)}
 .ys *,.ys-about *{box-sizing:border-box}
 .ys a,.ys-about a,.ys button,.ys-about button{font:inherit;background:none;border:none;color:inherit;text-decoration:none;cursor:pointer;padding:0;transition:color .2s}
 .ys :is(a,button):hover,.ys-about :is(a,button):hover,.ys [aria-current],.ys-about [aria-current],.ys-lang [aria-pressed=true],.ys-logo span,.ys h1 span,.ys-about h1 span{color:var(--gold)}
-.ys h1,.ys h2,.ys h3,.ys-about h1{font-family:'EB Garamond',Georgia,'Times New Roman','Songti SC',serif;margin:0;font-weight:normal;line-height:1.09;letter-spacing:-.038em}
+.ys h1,.ys h2,.ys h3,.ys-about h1{font-family:var(--serif);margin:0;font-weight:normal;line-height:1.09;letter-spacing:-.038em}
 .ys-journey{height:calc(100svh + var(--steps)*76svh)}
-.ys-stage{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 72% 43%,#11243d,transparent 53%),#080b14}
-.ys-stage:before{content:'';position:absolute;inset:0;z-index:-1;opacity:.38;background-image:radial-gradient(#b3c9e2 .7px,transparent 1px),radial-gradient(#7b99bc .55px,transparent 1px),radial-gradient(#fff .6px,transparent 1px);background-position:0 0,48px 89px,90px 21px;background-size:179px 163px,103px 117px,291px 237px;mask-image:linear-gradient(110deg,transparent,#000)}
+.ys-stage{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse 58% 72% at 70% 48%,#21406a 0%,#14294a 34%,transparent 72%),radial-gradient(ellipse 40% 50% at 52% 40%,#2a4f8a33,transparent 70%),linear-gradient(180deg,#0d1628,#0a1020)}
+.ys-stage:before{content:'';position:absolute;inset:0;z-index:-1;opacity:.5;background-image:radial-gradient(#b3c9e2 .7px,transparent 1px),radial-gradient(#7b99bc .55px,transparent 1px),radial-gradient(#fff .6px,transparent 1px);background-position:0 0,48px 89px,90px 21px;background-size:179px 163px,103px 117px,291px 237px;mask-image:linear-gradient(110deg,transparent,#000)}
 .ys-nav,.ys-foot,.ys-rail,.ys-links,.ys-nav nav,.ys-lang{display:flex;align-items:center}
 .ys-nav{position:relative;z-index:3;margin:auto;width:86%;height:clamp(60px,10svh,96px);gap:3.5vw;font-size:15px}
-.ys-nav .ys-logo{font:bold 26px 'EB Garamond',Georgia,serif;letter-spacing:-1px;margin-right:auto}
+.ys-nav .ys-logo{font:bold 26px var(--serif);letter-spacing:-1px;margin-right:auto}
 .ys-nav nav{gap:2.5vw}
 .ys-lang{gap:9px;color:#788595;font-size:13px}
 .ys-lang button{color:white}
 .ys-planet{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
 .ys-planet canvas{position:absolute;inset:0;width:100%;height:100%}
 .ys-intro,.ys-story{position:absolute;left:7%;top:51%;width:41%;transform:translateY(-50%)}
-.ys-label,.ys-foot{font:600 12px/1.5 Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase;color:var(--gold)}
+.ys-label,.ys-foot{font:600 12px/1.5 var(--sans);letter-spacing:.17em;text-transform:uppercase;color:var(--gold)}
 .ys-label:before{content:'';display:inline-block;width:34px;height:1px;background:currentColor;vertical-align:middle;margin-right:15px}
 .ys-intro h1{font-size:min(8.55vw,15svh);margin:2vh 0;letter-spacing:-.06em}
 .ys-intro p,.ys-story p{font-size:clamp(18px,1.65vw,28px);line-height:1.45;max-width:24em;margin:0;color:#e3e8ef;text-wrap:pretty}
@@ -68,12 +68,12 @@ body:has(.ys),body:has(.ys-about){margin:0;background:#080b14}
 @media(prefers-reduced-motion:reduce){.ys *{transition:none!important}}
 @media(max-width:355px){.ys-nav nav{gap:2.6vw}.ys-nav .ys-logo{font-size:17px}.ys-nav{font-size:12px}.ys-lang{font-size:11px}}
 @media(max-width:759px) and (min-height:511px) and (max-height:519px){.ys-intro{left:4%;width:43%;top:51%;text-align:left;transform:translateY(-50%)}.ys-story{left:46%;width:50%;top:23%}}
-@font-face{font-family:'EB Garamond';src:url('./eb-garamond.woff2') format('woff2');font-weight:400 800;font-display:swap}
-@font-face{font-family:Inter;src:url('./inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'EB Garamond';src:url('./eb-garamond.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2100-215F,U+2190-21FF}
+@font-face{font-family:Inter;src:url('./inter.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2100-215F,U+2190-21FF}
 .ys :is(h1,h2,h3),.ys-about h1{font-weight:600;letter-spacing:-.015em;line-height:1.15}
 .ys-nav .ys-logo{letter-spacing:-.015em;font-weight:600}
 .ys-intro .ys-label:before{display:none}
-.ys-label,.ys-foot{font-family:Inter,sans-serif;letter-spacing:.14em}
+.ys-label,.ys-foot{font-family:var(--sans);letter-spacing:.14em}
 .ys-intro .ys-label{font-size:12.8px}
 .ys-intro h1{font-size:clamp(40px,6vw,74px);margin:16px 0 8px}
 .ys-intro p{font-size:clamp(16.8px,2vw,20.8px);color:rgb(255 255 255/.92);line-height:1.6;max-width:46ch}
@@ -95,9 +95,9 @@ body:has(.ys),body:has(.ys-about){margin:0;background:#080b14}
 @media(max-height:519px){.ys-story p{font-size:3.5svh}}
 
 .ys-links a,.ys-work a.ys-return{display:inline-flex;align-items:center;gap:.65em;min-height:44px;font-weight:600}
-.ys-links a span{font:1.5em/1 Inter,sans-serif;color:var(--gold);transition:transform .25s}
+.ys-links a span{font:1.5em/1 var(--sans);color:var(--gold);transition:transform .25s}
 .ys-links a:hover span{transform:translateX(4px)}
-.ys-work,.ys-about{min-height:100svh;background:radial-gradient(ellipse at 72% 43%,#11243d,transparent 53%),#080b14}
+.ys-work,.ys-about{min-height:100svh;background:radial-gradient(ellipse 58% 72% at 70% 48%,#1d3a60 0%,#122544 34%,transparent 72%),linear-gradient(180deg,#0d1628,#0a1020)}
 .ys-work section{width:86%;margin:20svh auto 0}
 .ys-work h1{font-size:clamp(44px,6vw,80px);margin:14px 0}
 .ys-work p{color:#ccd4e1}

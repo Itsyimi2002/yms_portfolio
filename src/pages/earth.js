@@ -1,6 +1,9 @@
 // Orthographic projection. Longitudes increase eastward, latitude northward.
-// Night texture from three-globe/example/img (see three-globe-LICENSE.txt).
+// Night, day (Blue Marble) and cloud textures from three-globe/example
+// (see three-globe-LICENSE.txt; the imagery itself is NASA public domain).
 import texture from './night.jpg'
+import dayTexture from './day.jpg'
+import cloudTexture from './clouds.jpg'
 
 export const cities = [
   [121.55,29.87,'Ningbo','宁波'],[-1.15,52.95,'Nottingham','诺丁汉'],
@@ -8,31 +11,55 @@ export const cities = [
 ]
 const rad=Math.PI/180
 const {sin,cos,sqrt,PI,asin,atan2}=Math
+// The sun sits to the upper left and slightly behind the globe, so a thin
+// daylit crescent and a bright atmospheric rim light the left limb while the
+// side facing the viewer (and every city close-up) stays at night.
 const fragment=`
 precision highp float;
 uniform sampler2D night;
+uniform sampler2D day;
+uniform sampler2D clouds;
 uniform vec2 angle;
 uniform float zoom;
 uniform float pan;
 varying vec2 xy;
+const vec3 sun=vec3(-.80,.28,-.53);
 void main(){
-  vec2 p=xy*1.07;
-  float r=length(p);
-  if(r>1.){gl_FragColor=vec4(0.);return;}
-  p/=zoom;
+  vec2 q=xy*1.07;
+  float r=length(q);
+  float far=max(0.,1.-(zoom-1.)*.6);
+  if(r>1.){
+    // Faint haze beyond the sunlit limb only; no ring on the night side.
+    float side=max(0.,dot(normalize(q),sun.xy)-.1);
+    float haze=exp(-(r-1.)*70.)*side*.28*far;
+    gl_FragColor=vec4(vec3(.42,.66,1.),haze);
+    return;
+  }
+  vec2 p=q/zoom;
   p.y+=pan;
   float z=sqrt(max(0.,1.-dot(p,p)));
   float y=p.y*cos(angle.y)+z*sin(angle.y);
   float lon=atan(p.x,z*cos(angle.y)-p.y*sin(angle.y))+angle.x;
   vec2 uv=vec2(fract(.5+lon/6.2831853),.5-asin(clamp(y,-1.,1.))/3.14159265);
   vec3 t=texture2D(night,uv).rgb;
-  float light=max(0.,t.r-.075);
-  vec3 color=vec3(.012,.033,.076)+t*vec3(.54,.93,1.19)+vec3(1.75,.81,.21)*light;
-  float sun=.65+.35*dot(vec3(p,z),vec3(-.65,.69,.3));
-  color*=sun*(1.+.07*min(5.,zoom-1.));
+  vec3 d=texture2D(day,uv).rgb;
+  float cl=texture2D(clouds,uv).r;
+  float ndl=dot(vec3(p,z),sun);
+  float lit=smoothstep(-.04,.3,ndl);
+  float light=max(0.,t.r-.075)*(1.-.6*cl);
+  vec3 nightColor=vec3(.014,.034,.074)+t*vec3(.6,.98,1.26)+vec3(1.9,.88,.23)*light+cl*vec3(.014,.02,.034);
+  nightColor*=1.+.07*min(5.,zoom-1.);
+  vec3 dayColor=mix(d*vec3(.9,1.,1.12),vec3(.95,.97,1.),cl*.8)*(.25+1.1*max(0.,ndl));
+  vec3 color=mix(nightColor,dayColor,lit);
+  color+=vec3(.45,.25,.12)*exp(-abs(ndl)*7.)*.06*lit;
+  // Atmospheric scattering along the silhouette, strongest toward the sun.
+  float zq=sqrt(max(0.,1.-r*r));
+  float rim=pow(1.-zq,2.6);
+  float facing=max(0.,dot(vec3(q,zq),sun)+.12);
+  color+=vec3(.30,.56,1.)*rim*(.05+1.15*facing)*far;
   gl_FragColor=vec4(color,1.-smoothstep(.997,1.,r));
 }`
-function renderer(c,img){
+function renderer(c,img,extra){
   const gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:false})
   if(!gl)return software(c,img)
   const program=gl.createProgram()
@@ -43,21 +70,37 @@ function renderer(c,img){
     gl.attachShader(program,shader);gl.deleteShader(shader)
   }
   gl.linkProgram(program);gl.useProgram(program)
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ZERO)
   const buffer=gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
   const a=gl.getAttribLocation(program,'a')
   gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0)
-  const tex=gl.createTexture()
-  gl.bindTexture(gl.TEXTURE_2D,tex)
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img)
-  gl.generateMipmap(gl.TEXTURE_2D)
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+  const textures=[]
+  function upload(unit,name,source,fallback){
+    const tex=gl.createTexture()
+    textures.push(tex)
+    gl.activeTexture(gl.TEXTURE0+unit)
+    gl.bindTexture(gl.TEXTURE_2D,tex)
+    if(source){
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,source)
+      gl.generateMipmap(gl.TEXTURE_2D)
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+    }else{
+      // Missing optional layer: a single flat pixel keeps the shader valid.
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array(fallback))
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+    }
+    gl.uniform1i(gl.getUniformLocation(program,name),unit)
+  }
+  upload(0,'night',img)
+  upload(1,'day',extra.day,[10,22,48])
+  upload(2,'clouds',extra.clouds,[0,0,0])
   const angle=gl.getUniformLocation(program,'angle')
   const center=gl.getUniformLocation(program,'pan')
   const scale=gl.getUniformLocation(program,'zoom')
   return {draw(lon,lat,zoom,pan){gl.uniform1f(center,pan);gl.uniform1f(scale,zoom);gl.viewport(0,0,c.width,c.height);gl.uniform2f(angle,lon,lat);gl.drawArrays(gl.TRIANGLES,0,3)},
-    dispose(){gl.deleteTexture(tex);gl.deleteBuffer(buffer);gl.deleteProgram(program)}}
+    dispose(){textures.forEach(t=>gl.deleteTexture(t));gl.deleteBuffer(buffer);gl.deleteProgram(program)}}
 }
 // Software fallback for browsers with hardware acceleration disabled.
 function software(c,img){
@@ -89,9 +132,14 @@ function software(c,img){
 }
 export function earth(canvas,lines,ready){
   let engine,old='',disposed=false
+  const extra={}
+  const load=src=>new Promise(done=>{const i=new Image();i.onload=()=>done(i);i.onerror=()=>done(null);i.src=src})
   const img=new Image()
-  img.onload=()=>{if(!disposed){engine=renderer(canvas,img);old='';ready()}}
-  img.src=texture
+  Promise.all([load(dayTexture),load(cloudTexture)]).then(([day,clouds])=>{
+    extra.day=day;extra.clouds=clouds
+    img.onload=()=>{if(!disposed){engine=renderer(canvas,img,extra);old='';ready()}}
+    img.src=texture
+  })
   const size=1200,R=size/2/1.07
   let paths
   import('./regions.js').then(({default:regions})=>{
@@ -102,7 +150,7 @@ export function earth(canvas,lines,ready){
   lines.width=lines.height=size
   canvas.width=canvas.height=Math.min(size,Math.max(640,Math.round(window.innerWidth*.72)))
   const ctx=lines.getContext('2d')
-  const restore=()=>{engine=renderer(canvas,img);old='';ready()}
+  const restore=()=>{engine=renderer(canvas,img,extra);old='';ready()}
   const lost=e=>e.preventDefault()
   canvas.addEventListener('webglcontextlost',lost)
   canvas.addEventListener('webglcontextrestored',restore)

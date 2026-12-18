@@ -36,7 +36,10 @@ function useJourney(root,setIndex){
     const host=root.current,stage=host.querySelector('.ys-stage'),globe=host.querySelector('.ys-planet'),intro=host.querySelector('.ys-intro'),story=host.querySelector('.ys-story')
     const motion=matchMedia('(prefers-reduced-motion: reduce)')
     let flight=null,progress=-1,previousTime=0,frame=0,previous=-1,visible=true
-    const stops=[95,...cities.map(([lon])=>lon)]
+    // Stop 0 is the intro view. Its longitude drifts while the visitor reads,
+    // and every flight to or from the intro starts or ends at that drifting value.
+    let spin=95
+    const stops=[spin,...cities.map(([lon])=>lon)]
     const smooth=x=>{const u=clamp(x);return u*u*u*(10+u*(-15+6*u))}
     const request=()=>{if(!frame&&visible)frame=requestAnimationFrame(render)}
     const map=earth(...globe.querySelectorAll('canvas'),request)
@@ -63,6 +66,12 @@ function useJourney(root,setIndex){
           flight=null
         }
         if(flight||progress!==goal)request()
+      }
+      // Slow idle rotation on the intro screen, like a live view of the planet.
+      if(!flight&&progress===0&&!motion.matches&&!map.slow){
+        spin=(spin+dt*.003)%360
+        stops[0]=spin
+        request()
       }
       const from=flight?.start??progress,to=flight?.end??progress,f=flight?.time??0
       const p=from+(to-from)*f
