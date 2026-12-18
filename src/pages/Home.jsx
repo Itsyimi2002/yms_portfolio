@@ -7,11 +7,7 @@ import "./journey.css"
 const stages=[
   [0,"2020 – 2022","University of Nottingham Ningbo China","宁波诺丁汉大学","I started studying environmental science in Ningbo. My first research project used building energy records to explore where solar and wind power could help retrofit a campus building.","在宁波读环境科学本科时，我参与了校园建筑节能改造研究，整理建筑能耗数据，分析风能与太阳能的应用潜力。"],
   [1,"2022 – 2024","University of Nottingham","英国诺丁汉大学","I mapped more than 200 dams across the Mekong basin to study how hydropower development could affect flood risk across borders. I graduated first in my programme with first-class honours.","我用 Python、R 和 GIS 分析了湄公河流域 200 多座水坝，研究水电开发对跨境洪水风险的影响。本科以专业第一、一等荣誉学位毕业。"],
-  [2,"2024 – 2026","University of Pennsylvania","宾夕法尼亚大学","I moved to Philadelphia for a master’s in Environmental Studies. At Penn, I studied climate adaptation and resilience, with a focus on how cities plan for environmental change.","我来到费城，在宾夕法尼亚大学攻读环境研究硕士，主修气候适应与韧性，关注城市如何应对环境变化。"],
-  [2,"2024","City of Philadelphia","费城市政府","Which city-owned sites should go solar first? I used GIS to shortlist 30 sites and built an interactive dashboard for the city’s Office of Sustainability.","哪些市有地块适合优先发展太阳能？我为费城市政府可持续发展部门筛选出 30 个优先站点，并制作交互式仪表盘。"],
-  [2,"2025","Penn Sustainability Office","宾大可持续发展办公室","I brought together fleet records from over 20 departments, wrote a low-emission vehicle procurement guide and helped plan eight charging stations.","我整合了 20 多个部门的车队数据，编写低排放车辆采购指南，并参与规划 8 个充电桩的部署。"],
-  [2,"2025","Wharton Impact & Sustainability Consulting","沃顿影响力与可持续咨询","I compared ESG practices across industries for a private equity consulting project, looking at how investors assess environmental and social performance.","我参与了一项私募股权咨询项目，对比不同行业的 ESG 实践，研究投资者如何评估企业的环境与社会表现。"],
-  [2,"2025 – 2026","BASF & Penn","巴斯夫与宾大","At BASF, I compared costs and life-cycle emissions for a low-carbon production process and assessed the risks of scaling it up. I completed my master’s at Penn in June 2026.","在巴斯夫项目中，我对比了低碳工艺的成本与生命周期排放，并评估规模化应用的风险。2026 年 6 月，我从宾大硕士毕业。"],
+  [2,"2024 – 2026","University of Pennsylvania","宾夕法尼亚大学","While earning my master’s in Environmental Studies at Penn, I worked on solar siting for the City of Philadelphia, fleet electrification at Penn, ESG research with Wharton Impact & Sustainability Consulting, and industrial decarbonization at BASF.","在宾大攻读环境研究硕士期间，我为费城市政府做太阳能选址分析，参与宾大车队电动化规划，在沃顿影响力与可持续咨询团队开展 ESG 研究，并在巴斯夫评估工业减碳方案。"],
   [3,"2026 – NOW","RMI · Heavy Industry & Recycling","落基山研究所 · 重工业与循环团队","In Beijing, I study what makes low-carbon aluminum competitive. I compare how power contracts, renewable electricity and carbon prices change production costs across regions.","现在我在北京的落基山研究所（RMI）从事工业脱碳研究，分析不同地区的电力采购方式、可再生能源和碳价如何影响低碳铝的生产成本与市场竞争力。"]
 ]
 const clamp=x=>Math.min(1,Math.max(0,x))
@@ -40,73 +36,77 @@ function useJourney(root,setIndex){
   useEffect(()=>{
     const host=root.current,stage=host.querySelector('.ys-stage'),globe=host.querySelector('.ys-planet'),intro=host.querySelector('.ys-intro'),story=host.querySelector('.ys-story')
     const motion=matchMedia('(prefers-reduced-motion: reduce)')
-    let settle=0,rest=false,progress=-1,previousTime=0,frame=0,previous=-1,lastTime=0,phase=0,visible=true
+    let flight=null,progress=-1,previousTime=0,frame=0,previous=-1,visible=true
+    const stops=[95,...cities.map(([lon])=>lon)]
+    const smooth=x=>{const u=clamp(x);return u*u*u*(10+u*(-15+6*u))}
     const request=()=>{if(!frame&&visible)frame=requestAnimationFrame(render)}
     const map=earth(...globe.querySelectorAll('canvas'),request)
     function render(now){
       frame=0
       const rect=host.getBoundingClientRect(),h=stage.clientHeight,w=stage.clientWidth
       const target=clamp(-rect.top/(rect.height-h))*stages.length
-      // Follow the scroll continuously, then ease to the nearest stop.
-      const dt=Math.max(1,Math.min(64,now-previousTime))
+      // A single wheel flick should still allow enough frames for the flight.
+      const dt=Math.min(50,Math.max(1,now-previousTime))
       previousTime=now
-      const goal=motion.matches||rest?Math.round(target):target
-      if(target===0||progress<0||motion.matches||Math.abs(goal-progress)<.001)progress=goal
-      else {
-        progress+=(goal-progress)*(1-Math.exp(-dt/115))
-        request()
+      const goal=Math.round(target)
+      if(progress<0||motion.matches||rect.bottom<h-2){
+        progress=goal
+        flight=null
       }
-      const p=progress
-      const from=Math.floor(p),to=Math.ceil(p)
-      const f=p-from
-      const travel=from!==to&&(from===0||stages[from-1][0]!==stages[to-1][0])
-      const closeUp=p===0?0:!travel?1:from===0?ease(clamp((f-.48)/.52)):ease(clamp((Math.abs(f-.5)-.18)/.32))
-      const zoom=1+5.5*closeUp
-      const step=Math.round(p),index=step-1
+      if(!flight&&goal!==progress)flight={start:progress,end:goal,time:0}
+      if(flight){
+        // Coalesce rapid scrolls before turning, without replaying skipped stops.
+        if(flight.time<.22 && goal!==flight.start && flight.start>0 && goal>0)flight.end=goal
+        const direction=goal===flight.start?-1:1
+        flight.time+=direction*dt/(flight.start===0||flight.end===0?1300:1950)
+        if(flight.time>=1||flight.time<=0){
+          progress=flight.time>=1?flight.end:flight.start
+          flight=null
+        }
+        if(flight||progress!==goal)request()
+      }
+      const from=flight?.start??progress,to=flight?.end??progress,f=flight?.time??0
+      const p=from+(to-from)*f
+      const closeUp=from===0?smooth((f-.36)/.64):to===0?smooth((.64-f)/.64):1-smooth(Math.min(f,1-f)/.29)
+      const zoom=Math.pow(26,closeUp)
+      const step=f<.5?from:to,index=step-1
       if(index!==previous){setIndex(index);previous=index}
       const mobile=w<760&&h>=520,compact=h<520
       const t=motion.matches?Math.round(clamp(p)):ease(clamp(p))
       const start=mobile?Math.min(w*.91,h*.415):Math.min(w*.54,h*.82)
       const end=compact?Math.min(h*.7,w*.4):Math.min(h*.43,w*.83)
-      const size=start+(end*(.78+.22*closeUp)-start)*t
+      const size=start+(end-start)*t
       const x0=mobile?w*.5:w*.735,y0=mobile?h*.316:h*.514
       const x=x0+((compact?w*.25:w*.5)-x0)*t,y=y0+((compact?h*.52:h*.294)-y0)*t
       globe.style.cssText='width:'+size+'px;height:'+size+'px;transform:translate3d('+(x-size/2)+'px,'+(y-size/2)+'px,0)'
       const fade=motion.matches?Number(step===0):clamp(1-p*2.1)
       intro.style.opacity=fade;intro.style.visibility=fade?'visible':'hidden'
       story.style.visibility=index>=0?'visible':'hidden'
-      const offset=p-step
-      story.style.opacity=motion.matches?1:clamp((.5-Math.abs(offset))*4)
-      story.style.transform='translateY('+(motion.matches?0:-offset*78)+'px)'
-      const city=stages[index]?.[0]??-1
-      const point=i=>i===0?[95+phase,24]:cities[stages[i-1][0]]
-      const [a,b]=point(from),[c,d]=point(to)
-      const u=ease(clamp((f-.24)/.52))
-      const delta=((c-a+900)%360)-180
-      if(!motion.matches&&p===0&&(!lastTime||now-lastTime>(map.slow?90:33))){
-        phase+=Math.min(100,now-lastTime)*.00065;phase%=360;lastTime=now
-      }
-      if(!motion.matches&&p===0)request()
-      map.draw(a+delta*u,b+(d-b)*u+(Math.abs(delta)>40?11*Math.sin(PI*u):0),city,zoom)
+      const offset=(f<.5?f:f-1)*Math.sign(to-from)
+      story.style.opacity=motion.matches?1:smooth((.5-Math.abs(offset))/.22)
+      story.style.transform='translateY('+(motion.matches?0:-offset*40)+'px)'
+      const city=step-1
+      const turn=from===0?smooth(f/.37):to===0?smooth((f-.63)/.37):ease(clamp((f-.27)/.46))
+      const delta=((stops[to]-stops[from]+900)%360)-180
+      const longitude=stops[from]+delta*turn
+      const latitude=city<0?40:cities[city][1]
+      // Hold the viewing axis at 40° N while travelling. Reframe only on approach.
+      const pan=Math.sin((latitude-40)*Math.PI/180)*smooth(closeUp/.51)
+      map.draw(longitude,40,city,zoom,pan)
     }
-    const PI=Math.PI
     const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)request();else{cancelAnimationFrame(frame);frame=0}})
     observer.observe(host)
-    function moved(){
-      rest=false;clearTimeout(settle);request()
-      settle=setTimeout(()=>{rest=true;request()},150)
-    }
+    function moved(){request()}
     function resetHome(){
       cancelAnimationFrame(frame)
-      clearTimeout(settle)
-      frame=0;rest=false;progress=0
+      frame=0;flight=null;progress=0
       window.scrollTo({top:0,behavior:'instant'})
       render(performance.now())
     }
     window.addEventListener('ys-home',resetHome)
     window.addEventListener('scroll',moved,{passive:true});window.addEventListener('resize',moved)
     motion.addEventListener('change',request);request()
-    return()=>{observer.disconnect();window.removeEventListener('ys-home',resetHome);cancelAnimationFrame(frame);map.dispose();window.removeEventListener('scroll',moved);clearTimeout(settle);window.removeEventListener('resize',moved);motion.removeEventListener('change',request)}
+    return()=>{observer.disconnect();window.removeEventListener('ys-home',resetHome);cancelAnimationFrame(frame);map.dispose();window.removeEventListener('scroll',moved);window.removeEventListener('resize',moved);motion.removeEventListener('change',request)}
   },[root,setIndex])
 }
 export default function Home(){
@@ -114,8 +114,9 @@ export default function Home(){
   const t=(a,b)=>bilingual(a,b,zh)
   useJourney(root,setIndex)
   const go=n=>{
+    if(n===0){window.dispatchEvent(new Event("ys-home"));return}
     const el=root.current
-    window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY+(el.offsetHeight-el.firstChild.offsetHeight)*n/stages.length,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY+(el.offsetHeight-el.firstChild.offsetHeight)*n/stages.length,behavior:'instant'})
   }
   const row=stages[Math.max(0,index)],city=row[0],place=cities[city]
   return <main className="ys">
@@ -135,10 +136,10 @@ export default function Home(){
         </div>
         {index>=0&&<div className="ys-rail">
           <button onClick={()=>go(index)} aria-label={t('Previous','上一段')}>↑</button>
-          {cities.map((c,i)=><button key={i} aria-current={city===i?'step':undefined} onClick={()=>go([1,2,3,8][i])}>{c[zh?3:2]}</button>)}
-          <button aria-label={t('Next','下一段')} onClick={()=>index===7?document.getElementById('work').scrollIntoView():go(index+2)}>↓</button>
+          {cities.map((c,i)=><button key={i} aria-current={city===i?'step':undefined} onClick={()=>go(i+1)}>{c[zh?3:2]}</button>)}
+          <button aria-label={t('Next','下一段')} onClick={()=>index===stages.length-1?document.getElementById('work').scrollIntoView():go(index+2)}>↓</button>
         </div>}
-        <div className="ys-foot"><span>{index<0?t('2020 — PRESENT','2020 — 至今'):('0'+(index+1)+' / 08')}</span><i><b style={{width:((index+1)*12.5)+'%'}}/></i><a href="#work">{t('Skip to projects','跳至项目')} ↓</a></div>
+        <div className="ys-foot"><span>{index<0?t('2020 — PRESENT','2020 — 至今'):('0'+(index+1)+' / 04')}</span><i><b style={{width:((index+1)*25)+'%'}}/></i><a href="#work">{t('Skip to projects','跳至项目')} ↓</a></div>
       </div>
     </section>
     <section id="work" className="ys-paper">

@@ -102,3 +102,6 @@ body:has(.ys),body:has(.ys-about){margin:0;background:#faf7f2}
 @media(max-width:355px),(max-height:519px){.ys-links{font-size:11.5px;gap:8px}.ys-links :is(button,a){padding:.67em .94em}}
 @media(max-height:519px){.ys-intro h1{font-size:11svh}.ys-intro p{font-size:3.6svh}}
 .ys-story .ys-label{text-transform:none;letter-spacing:.08em;font-size:clamp(12px,1.1vw,16px)}
+.ys-story p{max-width:44em;font-size:clamp(16px,min(1.5vw,2.3svh),22px)}
+@media(max-width:759px) and (min-height:520px){.ys-story p{font-size:clamp(12px,1.84svh,17px);line-height:1.4}.ys-story h2{margin:.9svh auto}}
+@media(max-height:519px){.ys-story p{font-size:3.5svh}}
