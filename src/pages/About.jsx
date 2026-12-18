@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import Layout from "../components/Layout";
+import { Header, useLanguage } from "./Home";
+import portrait from "./portrait.jpeg";
 import { baseStyles as styles, trebuchet } from "../data/siteData";
 
 export default function About() {
+  const [zh,toggle]=useLanguage();
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
   useEffect(() => {
@@ -20,7 +22,7 @@ export default function About() {
     "Data Analysis",
     "Predictive Modeling",
     "Data Visualization",
-    "Life Cycle Assessmeng",
+    "Life Cycle Assessment",
     "Techno-Economic Analysis",
     "Photoshop",
     "Framer",
@@ -114,7 +116,7 @@ export default function About() {
       year: "Sept 2024",
       title: "Municipal Solar Energy Development",
       text:
-        "Working with Philadelphia’s Office of Sustainability, I used ArcGIS Pro to identify 30 high-potential solar-development sites across more than 1,000 city-owned parcels and supported planning discussions tied to Philly’s 2030 renewable energy goals.",
+        "Working with Philadelphia’s Office of Sustainability, I used ArcGIS Pro to identify 30 high-potential solar-development sites across more than 2,000 parcels and supported planning discussions tied to Philly’s 2030 renewable energy goals.",
       image: "",
       side: "left",
       offset: "18px",
@@ -139,100 +141,30 @@ export default function About() {
     },
     {
       year: "June 2026",
-      title: "Looking Ahead",
-      subtitle: "Graduating in June 2026",
-      text:
-        "As I approach graduation, I’m looking for opportunities where I can combine sustainability, research, mapping, and data-driven analysis to support better long-term sustaiability decisions in practice.",
-      image: "",
-      side: "right",
-      offset: "10px",
+      title: "University of Pennsylvania",
+      subtitle: "Master of Environmental Studies",
+      text: "I completed my master’s with a concentration in Adaptation & Resilience.",
+      side: "right", offset: "10px",
+    },
+    {
+      year: "November 2026 — Present", title: "RMI", subtitle: "Contractor · Heavy Industry & Recycling",
+      text: "I study the economics of low-carbon aluminum production in Beijing, with a focus on electricity markets and carbon pricing.",
+      side: "left", offset: "20px",
     },
   ];
 
   return (
-    <Layout>
-            <section
-        style={{
-          ...aboutStyles.pageWrap,
-          ...(isMobile ? aboutStyles.pageWrapMobile : {}),
-        }}
-      >
-        <div
-          style={{
-            ...aboutStyles.topMeta,
-            ...(isMobile ? aboutStyles.topMetaMobile : {}),
-          }}
-        >
-          SUSTAINABILITY · RESEARCH · DECISION-SUPPORT · DATA
-        </div>
-
-        <div style={aboutStyles.editorialHero}>
-          <h1
-            style={{
-              ...aboutStyles.editorialTitle,
-              ...(isMobile ? aboutStyles.editorialTitleMobile : {}),
-            }}
-          >
-            <span>ABOUT</span>{" "}
-            <span
-              style={{
-                ...aboutStyles.editorialTitleShift,
-                ...(isMobile ? aboutStyles.editorialTitleShiftMobile : {}),
-              }}
-            >
-              ME
-            </span>
-          </h1>
-
-          <div
-            style={{
-              ...aboutStyles.editorialContentRow,
-              ...(isMobile ? aboutStyles.editorialContentRowMobile : {}),
-            }}
-          >
-            <div
-              style={{
-                ...aboutStyles.editorialImageWrap,
-                ...(isMobile ? aboutStyles.editorialImageWrapMobile : {}),
-              }}
-            >
-              <img
-                src="/about-life.jpg"
-                alt="Yimi Shao"
-                style={aboutStyles.editorialImage}
-              />
-            </div>
-
-            <div
-              style={{
-                ...aboutStyles.editorialTextWrap,
-                ...(isMobile ? aboutStyles.editorialTextWrapMobile : {}),
-              }}
-            >
-              <p style={aboutStyles.introLead}>
-                I became interested in this field because I kept asking the same question: how can we make better sustainable
-                decisions, not just more ambitious ones?
-              </p>
-
-              <p style={aboutStyles.bodyText}>
-                That question gradually led me toward sustainability, GIS, and
-                data-driven research. In graduate school, I found that I’m most
-                interested in work that sits between analysis and real-world
-                application.
-              </p>
-
-              <p style={aboutStyles.bodyText}>
-                I like taking a broad problem and making it clearer, more
-                structured, and more useful for decision-making. That mix of
-                research, technical analysis, and practical impact is what keeps
-                me passionate about this work.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-
+    <>
+      <div className="ys-about">
+        <Header zh={zh} toggle={toggle} about/>
+        <section className="ys-bio">
+          <img src={portrait} alt="Yimi Shao"/>
+          <div><div className="ys-label">{zh?"关于我":"About"}</div>
+          <h1>{zh?"你好，我是":"Hi, I’m "}<span>{zh?"邵轶茗":"Yimi Shao"}.</span></h1>
+          <p>{zh?"我在北京的落基山研究所重工业与循环团队研究低碳铝的经济性。此前，我在诺丁汉大学学习环境科学，在宾夕法尼亚大学获得环境研究硕士学位。":"I work with RMI’s Heavy Industry & Recycling team in Beijing, studying the economics of low-carbon aluminum. I hold a master’s in Environmental Studies from Penn and a BSc in Environmental Sciences from Nottingham."}</p></div>
+        </section>
+      </div>
+      <main style={{...styles.container,paddingTop:36,paddingBottom:60}}>
       <section style={styles.section}>
         <div style={styles.sectionHead}>
           <h2 style={styles.sectionTitle}>Timeline</h2>
@@ -390,7 +322,7 @@ export default function About() {
 
       </section>
 
-    </Layout>
+    </main></>
   );
 }
 
@@ -409,121 +341,6 @@ const aboutStyles = {
     background: "#ddd",
   },
 
-  pageWrap: {
-    paddingTop: "20px",
-    maxWidth: "980px",
-    fontFamily: trebuchet,
-    width: "100%",
-    boxSizing: "border-box",
-  },
-  pageWrapMobile: {
-    paddingTop: "8px",
-  },
-  
-  topMeta: {
-    fontSize: "12px",
-    color: "#8a8077",
-    marginBottom: "12px",
-    letterSpacing: "0.14em",
-    textTransform: "uppercase",
-    fontFamily: trebuchet,
-  },
-  topMetaMobile: {
-    fontSize: "11px",
-    lineHeight: 1.55,
-    letterSpacing: "0.12em",
-    marginBottom: "10px",
-  },
-
-  editorialTitle: {
-    margin: 0,
-    fontSize: "132px",
-    lineHeight: 0.88,
-    fontWeight: 700,
-    letterSpacing: "-0.08em",
-    color: "#111",
-    fontFamily: trebuchet,
-    position: "relative",
-    zIndex: 2,
-    pointerEvents: "none",
-  },
-  editorialTitleMobile: {
-    fontSize: "clamp(64px, 20vw, 112px)",
-    lineHeight: 0.92,
-    letterSpacing: "-0.06em",
-    textAlign: "left",
-  },
-
-  editorialTitleShift: {
-    display: "inline-block",
-    transform: "translateY(30px)",
-  },
-  editorialTitleShiftMobile: {
-    transform: "translateY(10px)",
-  },
-
-  editorialHero: {
-    position: "relative",
-    marginTop: "4px",
-    fontFamily: trebuchet,
-  },
-  editorialContentRow: {
-    display: "grid",
-    gridTemplateColumns: "320px 340px",
-    gap: "40px",
-    alignItems: "start",
-    marginTop: "-58px",
-    paddingLeft: "46px",
-    fontFamily: trebuchet,
-  },
-  editorialContentRowMobile: {
-    gridTemplateColumns: "1fr",
-    gap: "18px",
-    marginTop: "10px",
-    paddingLeft: "0px",
-  },
-
-    editorialImageWrap: {
-    width: "100%",
-    position: "relative",
-    zIndex: 1,
-    overflow: "hidden",
-    fontFamily: trebuchet,
-  },
-  editorialImageWrapMobile: {
-    maxWidth: "480px",
-    margin: "0 auto",
-  },
-
-  editorialImage: {
-    width: "100%",
-    display: "block",
-    objectFit: "cover",
-    borderRadius: "4px",
-    background: "#ddd",
-    marginTop: "8px",
-  },
- 
-  editorialTextWrap: {
-    minWidth: 0,
-    maxWidth: "340px",
-    paddingTop: "82px",
-    fontFamily: trebuchet,
-    position: "relative",
-    zIndex: 1,
-  },
-  editorialTextWrapMobile: {
-    maxWidth: "100%",
-    paddingTop: "0px",
-  },
- 
-  introLead: {
-    margin: "0 0 16px 0",
-    fontSize: "14px",
-    lineHeight: 1.75,
-    color: "#444",
-    fontFamily: trebuchet,
-  },
   bodyText: {
     margin: "0 0 16px 0",
     fontSize: "14px",
