@@ -154,7 +154,7 @@ export default function Home(){
         <Header {...{zh,toggle}}/>
         <div className="ys-planet" aria-hidden="true"><canvas/><canvas/></div>
         <div className="ys-intro">
-          <div className="ys-label">{t('Energy transition · Industry · Data analysis · Visual storytelling','能源转型 · 工业 · 数据分析 · 视觉叙事')}</div>
+          <div className="ys-label">{t('Energy transition · Data analysis · Visual storytelling','能源转型 · 数据分析 · 视觉叙事')}</div>
           <h1>{t('Yimi Shao','邵轶茗')}</h1>
           <p>{t('How can energy and industry stay viable and competitive as the world decarbonizes? Working with city governments, universities, investors and global manufacturers, I answer that question with data, models and economics.','在全球减碳的进程中，能源和工业如何保持可行性和竞争力？我与城市政府、高校、投资机构和跨国制造企业合作，用数据、模型和经济分析回答这个问题。')}</p>
           <div className="ys-links"><Link className="ys-pill" to="/projects">{t('View my work','查看项目')}</Link><button className="ys-text" onClick={()=>window.dispatchEvent(new Event('ys-contact'))}>{t('Contact me','联系我')} <span aria-hidden="true">→</span></button></div>
