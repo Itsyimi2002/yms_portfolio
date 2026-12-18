@@ -1,6 +1,5 @@
 import {useEffect,useRef,useState} from "react"
 import {Link} from "react-router-dom"
-import {projects,posts} from "../data/siteData"
 import {earth,cities} from "./earth.js"
 import "./journey.css"
 
@@ -18,15 +17,15 @@ export function useLanguage(){
   useEffect(()=>{document.documentElement.lang=zh?'zh-CN':'en';return()=>{document.documentElement.lang='en'}},[zh])
   return [zh,v=>{set(v);localStorage.setItem('ys-language',v?'zh':'en');const url=new URL(location.href);url.searchParams.set('lang',v?'zh':'en');history.replaceState(history.state,'',url)}]
 }
-export function Header({zh,toggle,about=false}){
+export function Header({zh,toggle,about=false,work=false}){
   function returnHome(){
     if(!about)window.dispatchEvent(new Event("ys-home"))
     window.scrollTo({top:0,behavior:"instant"})
   }
   return <header className="ys-nav">
     <Link className="ys-logo" to="/" onClick={returnHome}>Yimi Shao</Link>
-    <nav><Link to="/" onClick={returnHome} aria-current={!about?'page':undefined}>{zh?'首页':'Home'}</Link>
-      <Link to="/projects">{zh?'项目':'Work'}</Link><Link to="/blog">{zh?'文章':'Blog'}</Link>
+    <nav><Link to="/" onClick={returnHome} aria-current={!about&&!work?'page':undefined}>{zh?'首页':'Home'}</Link>
+      <Link to="/projects" aria-current={work?'page':undefined}>{zh?'项目':'Work'}</Link>
       <Link to="/about" aria-current={about?'page':undefined}>{zh?'关于':'About'}</Link>
       <a href="https://www.linkedin.com/in/yimi-shao/">{zh?'联系':'Contact'}</a></nav>
     <div className="ys-lang"><button aria-pressed={!zh} onClick={()=>toggle(false)}>EN</button> / <button aria-pressed={zh} onClick={()=>toggle(true)}>中文</button></div>
@@ -128,7 +127,7 @@ export default function Home(){
           <div className="ys-label">{t('Environment, energy & industry','环境、能源与工业')}</div>
           <h1>{t('Yimi Shao','邵轶茗')}</h1>
           <p>{t('I use maps, data and economic analysis to explore how cities and industries can respond to climate change.','我结合地图、数据与经济分析，探索城市与工业如何应对气候变化。')}</p>
-          <div className="ys-links"><button onClick={()=>go(1)}>{t('Explore my journey','探索我的经历')}</button><a href="#work">{t('View my work','查看项目')}</a></div>
+          <div className="ys-links"><button onClick={()=>go(1)}>{t('Explore my journey','探索我的经历')}</button><Link to="/projects">{t('View my work','查看项目')} <span aria-hidden="true">→</span></Link></div>
         </div>
         <div className="ys-story" aria-live="polite">
           <div className="ys-label">{zh?row[1].replace('NOW','至今'):row[1]}　/　{zh?place[3]+'，'+['中国','英国','美国','中国'][city]:place[2]+', '+['CN','UK','US','CN'][city]}</div>
@@ -137,19 +136,10 @@ export default function Home(){
         {index>=0&&<div className="ys-rail">
           <button onClick={()=>go(index)} aria-label={t('Previous','上一段')}>↑</button>
           {cities.map((c,i)=><button key={i} aria-current={city===i?'step':undefined} onClick={()=>go(i+1)}>{c[zh?3:2]}</button>)}
-          <button aria-label={t('Next','下一段')} onClick={()=>index===stages.length-1?document.getElementById('work').scrollIntoView():go(index+2)}>↓</button>
+          {index===stages.length-1?<Link to="/projects" aria-label={t('View my work','查看项目')}>→</Link>:<button aria-label={t('Next','下一段')} onClick={()=>go(index+2)}>↓</button>}
         </div>}
-        <div className="ys-foot"><span>{index<0?t('2020 — PRESENT','2020 — 至今'):('0'+(index+1)+' / 04')}</span><i><b style={{width:((index+1)*25)+'%'}}/></i><a href="#work">{t('Skip to projects','跳至项目')} ↓</a></div>
+        <div className="ys-foot"><span>{index<0?t('2020 — PRESENT','2020 — 至今'):('0'+(index+1)+' / 04')}</span><i><b style={{width:((index+1)*25)+'%'}}/></i>{index===stages.length-1?<button onClick={()=>go(0)}>{t('Back to top','返回顶部')} ↑</button>:<Link to="/projects">{t('View my work','查看项目')} →</Link>}</div>
       </div>
-    </section>
-    <section id="work" className="ys-paper">
-      <div className="ys-label">{t('Selected work','精选项目')}</div>
-      <h2>{t('Industry, energy & maps','工业、能源与地图')}</h2>
-      <div className="ys-grid">{projects.map((p,i)=><Link to={p.slug} key={p.slug}><img loading="lazy" alt="" src={p.image}/><small>{p.year}　/　{['BASF','Solar + EV','GIS','R + GIS'][i]}</small><h3>{zh?['巴斯夫工业脱碳案例分析','太阳能电动车充电站选址','环境正义空间分析','洪水淹没预测模型'][i]:p.title}</h3></Link>)}</div>
-      <div className="ys-label">{t('Writing','文章')}</div>
-      <h2>{t('Field notes','研究随笔')}</h2>
-      {posts.map((p,i)=><Link className="ys-note" key={p.slug} to={p.slug}><small>{p.date}</small>{zh?['增长、货运与城市边缘','GIS 如何帮助环境决策','宾大气候周札记','费城回收设施参访记'][i]:p.title}<span>↗︎</span></Link>)}
-      <footer>© Yimi Shao 2026 <a href="https://www.linkedin.com/in/yimi-shao/">LinkedIn</a><button onClick={()=>go(0)}>{t('Back to top','返回顶部')} ↑</button></footer>
     </section>
   </main>
 }

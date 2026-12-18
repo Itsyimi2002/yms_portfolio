@@ -18,8 +18,7 @@ varying vec2 xy;
 void main(){
   vec2 p=xy*1.07;
   float r=length(p);
-  if(r>1.){gl_FragColor=vec4(.23,.62,1.,.56*exp(-85.*(r-1.)));return;}
-  float rim=sqrt(max(0.,1.-r*r));
+  if(r>1.){gl_FragColor=vec4(0.);return;}
   p/=zoom;
   p.y+=pan;
   float z=sqrt(max(0.,1.-dot(p,p)));
@@ -31,8 +30,7 @@ void main(){
   vec3 color=vec3(.012,.033,.076)+t*vec3(.54,.93,1.19)+vec3(1.75,.81,.21)*light;
   float sun=.65+.35*dot(vec3(p,z),vec3(-.65,.69,.3));
   color*=sun*(1.+.07*min(5.,zoom-1.));
-  color+=vec3(.11,.4,.78)*pow(1.-rim,3.)*sun+vec3(.59,.81,1.)*pow(1.-rim,10.);
-  gl_FragColor=vec4(color,1.);
+  gl_FragColor=vec4(color,1.-smoothstep(.997,1.,r));
 }`
 function renderer(c,img){
   const gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:false})
@@ -79,10 +77,10 @@ function software(c,img){
         if(r2>1)continue
         const u=(1024+(atan2(x,z*b-y*s)+lon)*1024/PI+4096)&2047
         const v=Math.min(1023,Math.floor(512-asin(y*b+z*s)*1024/PI))
-        const k=4*(v*2048+u),m=4*(j*n+i),l=Math.max(0,pixels[k]-19),rim=(1-sqrt(1-r2))**4
-        d[m]=3+pixels[k]*.55+1.75*l+rim*61
-        d[m+1]=7+pixels[k+1]*.87+.81*l+rim*142
-        d[m+2]=18+pixels[k+2]*1.12+.21*l+rim*202
+        const k=4*(v*2048+u),m=4*(j*n+i),l=Math.max(0,pixels[k]-19)
+        d[m]=3+pixels[k]*.55+1.75*l
+        d[m+1]=7+pixels[k+1]*.87+.81*l
+        d[m+2]=18+pixels[k+2]*1.12+.21*l
         d[m+3]=255
       }
     }
