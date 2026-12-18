@@ -32,7 +32,7 @@ void main(){
     // Faint haze beyond the sunlit limb only; no ring on the night side.
     float side=max(0.,dot(normalize(q),sun.xy)-.1);
     float haze=exp(-(r-1.)*70.)*side*.28*far;
-    gl_FragColor=vec4(vec3(.42,.66,1.),haze);
+    gl_FragColor=vec4(vec3(.42,.66,1.)*haze,haze);
     return;
   }
   vec2 p=q/zoom;
@@ -57,10 +57,12 @@ void main(){
   float rim=pow(1.-zq,2.6);
   float facing=max(0.,dot(vec3(q,zq),sun)+.12);
   color+=vec3(.30,.56,1.)*rim*(.05+1.15*facing)*far;
-  gl_FragColor=vec4(color,1.-smoothstep(.997,1.,r));
+  float alpha=1.-smoothstep(.997,1.,r);
+  gl_FragColor=vec4(color*alpha,alpha);
 }`
 function renderer(c,img,extra){
-  const gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:false})
+  // Premultiplied output composites the same way on every GPU and browser.
+  const gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true})
   if(!gl)return software(c,img)
   const program=gl.createProgram()
   for(const [type,code] of [[gl.VERTEX_SHADER,'attribute vec2 a; varying vec2 xy; void main(){xy=a;gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,fragment]]){
@@ -70,7 +72,6 @@ function renderer(c,img,extra){
     gl.attachShader(program,shader);gl.deleteShader(shader)
   }
   gl.linkProgram(program);gl.useProgram(program)
-  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ZERO)
   const buffer=gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
