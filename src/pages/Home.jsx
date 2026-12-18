@@ -4,10 +4,10 @@ import {earth,cities} from "./earth.js"
 import "./journey.css"
 
 const stages=[
-  [0,"2020 – 2022","University of Nottingham Ningbo China","宁波诺丁汉大学","I started studying environmental science in Ningbo. My first research project used building energy records to explore where solar and wind power could help retrofit a campus building.","在宁波读环境科学本科时，我参与了校园建筑节能改造研究，整理建筑能耗数据，分析风能与太阳能的应用潜力。"],
-  [1,"2022 – 2024","University of Nottingham","英国诺丁汉大学","I mapped more than 200 dams across the Mekong basin to study how hydropower development could affect flood risk across borders. I graduated first in my programme with first-class honours.","我用 Python、R 和 GIS 分析了湄公河流域 200 多座水坝，研究水电开发对跨境洪水风险的影响。本科以专业第一、一等荣誉学位毕业。"],
-  [2,"2024 – 2026","University of Pennsylvania","宾夕法尼亚大学","While earning my master’s in Environmental Studies at Penn, I worked on solar siting for the City of Philadelphia, fleet electrification at Penn, ESG research with Wharton Impact & Sustainability Consulting, and industrial decarbonization at BASF.","在宾大攻读环境研究硕士期间，我为费城市政府做太阳能选址分析，参与宾大车队电动化规划，在沃顿影响力与可持续咨询团队开展 ESG 研究，并在巴斯夫评估工业减碳方案。"],
-  [3,"2026 – NOW","RMI · Heavy Industry & Recycling","落基山研究所 · 重工业与循环团队","In Beijing, I study what makes low-carbon aluminum competitive. I compare how power contracts, renewable electricity and carbon prices change production costs across regions.","现在我在北京的落基山研究所（RMI）从事工业脱碳研究，分析不同地区的电力采购方式、可再生能源和碳价如何影响低碳铝的生产成本与市场竞争力。"]
+  [0,"2020 – 2022","University of Nottingham Ningbo China","宁波诺丁汉大学","I started my environmental science studies in Ningbo. Over two years as a research assistant, I studied hydropower development in the Mekong River Basin and used GIS to map and reconstruct archaeological sites. I also worked on a zero-carbon building retrofit project, using a campus building’s energy records to assess where solar and wind power could cut its emissions.","我在宁波开始了环境科学的学习。两年里，我作为研究助理研究湄公河流域的水电开发，并用 GIS 绘制和重建考古遗址。我还参与了一个零碳建筑改造项目，利用一栋校园建筑的能耗记录，评估太阳能和风能可以在哪些环节减少它的排放。"],
+  [1,"2022 – 2024","University of Nottingham","诺丁汉大学","In Nottingham, I took the Mekong research further. Using Python, R and GIS, I mapped more than 200 dams across the basin to study how hydropower development shifts flood risk across borders. My dissertation was nominated for the British Hydrological Society’s Student Award, and I graduated first in my program with first-class honors.","在诺丁汉，我把湄公河的研究继续深入。我用 Python、R 和 GIS 绘制了流域内 200 多座水坝，研究水电开发如何改变跨境的洪水风险。我的毕业论文获得英国水文学会学生奖提名，并以专业第一、一等荣誉学位毕业。"],
+  [2,"2024 – 2026","University of Pennsylvania","宾夕法尼亚大学","For my master’s in Environmental Studies, I moved to Philadelphia. At Penn, I worked on projects for very different clients: solar siting for the City of Philadelphia, fleet electrification with the Penn Sustainability Office, industrial decarbonization at BASF, and ESG portfolio research for a private equity firm. I also took courses at the Weitzman School of Design, including city planning, and learned to present complex analysis through maps and visual design.","为了攻读环境研究硕士，我来到费城。在宾大，我为不同类型的客户做项目：为费城市政府做太阳能选址，与宾大可持续发展办公室合作推进车队电动化，在巴斯夫研究工业减碳，并为一家私募股权公司做 ESG 投资组合研究。我还在韦茨曼设计学院修读了城市规划等课程，学会用地图和视觉设计呈现复杂的分析。"],
+  [3,"2026 – Now","RMI · Heavy Industry & Recycling","落基山研究所 · 重工业与循环团队","After graduating, I moved back to Beijing and joined RMI’s Heavy Industry & Recycling team. I analyze hard-to-abate sectors and build scenario models to test the techno-economic feasibility of different decarbonization pathways in China, with a current focus on what makes low-carbon aluminum cost-competitive.","毕业后，我回到北京，加入落基山研究所（RMI）的重工业与循环团队。我分析难以减排的行业，搭建情景模型，检验中国不同减碳路径的技术经济可行性，目前专注于研究低碳铝如何在成本上具备竞争力。"]
 ]
 const clamp=x=>Math.min(1,Math.max(0,x))
 const ease=x=>x*x*(3-2*x)
@@ -17,7 +17,27 @@ export function useLanguage(){
   useEffect(()=>{document.documentElement.lang=zh?'zh-CN':'en';return()=>{document.documentElement.lang='en'}},[zh])
   return [zh,v=>{set(v);localStorage.setItem('ys-language',v?'zh':'en');const url=new URL(location.href);url.searchParams.set('lang',v?'zh':'en');history.replaceState(history.state,'',url)}]
 }
+const EMAIL="itsyimishao@gmail.com",LINKEDIN="https://www.linkedin.com/in/yimi-shao/"
+function Contact({zh,close}){
+  const box=useRef(null)
+  useEffect(()=>{
+    box.current?.focus()
+    const key=e=>{if(e.key==='Escape')close()}
+    window.addEventListener('keydown',key)
+    return()=>window.removeEventListener('keydown',key)
+  },[close])
+  return <div className="ys-modal" onClick={close}>
+    <div ref={box} tabIndex={-1} className="ys-dialog" role="dialog" aria-modal="true" aria-label={zh?'联系我':'Contact me'} onClick={e=>e.stopPropagation()}>
+      <button className="ys-close" onClick={close} aria-label={zh?'关闭':'Close'}>×</button>
+      <div className="ys-label">{zh?'联系我':'Contact me'}</div>
+      <a className="ys-mail" href={'mailto:'+EMAIL}>{EMAIL}</a>
+      <a className="ys-out" href={LINKEDIN} target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+}
 export function Header({zh,toggle,about=false,work=false}){
+  const [contact,setContact]=useState(false)
+  useEffect(()=>{const open=()=>setContact(true);window.addEventListener('ys-contact',open);return()=>window.removeEventListener('ys-contact',open)},[])
   function returnHome(){
     if(!about)window.dispatchEvent(new Event("ys-home"))
     window.scrollTo({top:0,behavior:"instant"})
@@ -27,8 +47,9 @@ export function Header({zh,toggle,about=false,work=false}){
     <nav><Link to="/" onClick={returnHome} aria-current={!about&&!work?'page':undefined}>{zh?'首页':'Home'}</Link>
       <Link to="/projects" aria-current={work?'page':undefined}>{zh?'项目':'Work'}</Link>
       <Link to="/about" aria-current={about?'page':undefined}>{zh?'关于':'About'}</Link>
-      <a href="https://www.linkedin.com/in/yimi-shao/">{zh?'联系':'Contact'}</a></nav>
+      <button onClick={()=>setContact(true)}>{zh?'联系':'Contact'}</button></nav>
     <div className="ys-lang"><button aria-pressed={!zh} onClick={()=>toggle(false)}>EN</button> / <button aria-pressed={zh} onClick={()=>toggle(true)}>中文</button></div>
+    {contact&&<Contact zh={zh} close={()=>setContact(false)}/>}
   </header>
 }
 function useJourney(root,setIndex){
@@ -133,13 +154,13 @@ export default function Home(){
         <Header {...{zh,toggle}}/>
         <div className="ys-planet" aria-hidden="true"><canvas/><canvas/></div>
         <div className="ys-intro">
-          <div className="ys-label">{t('Environment, energy & industry','环境、能源与工业')}</div>
+          <div className="ys-label">{t('Energy transition · Industry · Data analysis · Visual storytelling','能源转型 · 工业 · 数据分析 · 视觉叙事')}</div>
           <h1>{t('Yimi Shao','邵轶茗')}</h1>
-          <p>{t('I use maps, data and economic analysis to explore how cities and industries can respond to climate change.','我结合地图、数据与经济分析，探索城市与工业如何应对气候变化。')}</p>
-          <div className="ys-links"><button onClick={()=>go(1)}>{t('Explore my journey','探索我的经历')}</button><Link to="/projects">{t('View my work','查看项目')} <span aria-hidden="true">→</span></Link></div>
+          <p>{t('How can energy and industry stay viable and competitive as the world decarbonizes? Working with city governments, universities, investors and global manufacturers, I answer that question with data, models and economics.','在全球减碳的进程中，能源和工业如何保持可行性和竞争力？我与城市政府、高校、投资机构和跨国制造企业合作，用数据、模型和经济分析回答这个问题。')}</p>
+          <div className="ys-links"><Link className="ys-pill" to="/projects">{t('View my work','查看项目')}</Link><button className="ys-text" onClick={()=>window.dispatchEvent(new Event('ys-contact'))}>{t('Contact me','联系我')} <span aria-hidden="true">→</span></button></div>
         </div>
         <div className="ys-story" aria-live="polite">
-          <div className="ys-label">{zh?row[1].replace('NOW','至今'):row[1]}　/　{zh?place[3]+'，'+['中国','英国','美国','中国'][city]:place[2]+', '+['CN','UK','US','CN'][city]}</div>
+          <div className="ys-label">{'0'+(city+1)}　{zh?place[3]+'，'+['中国','英国','美国','中国'][city]:place[2]+', '+['CN','UK','US','CN'][city]}　|　{zh?row[1].replace('Now','至今'):row[1]}</div>
           <h2>{row[zh?3:2]}</h2><p>{row[zh?5:4]}</p>
         </div>
         {index>=0&&<div className="ys-rail">

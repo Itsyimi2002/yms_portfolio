@@ -103,3 +103,30 @@ body:has(.ys),body:has(.ys-about){margin:0;background:#0a1020}
 .ys-work p{color:#ccd4e1}
 .ys-work a.ys-return{color:var(--gold);margin-top:1.5em}
 .ys-about .ys-bio{padding-top:clamp(40px,16svh,180px)}
+
+/* Primary pill as a link, secondary text button with arrow */
+.ys-links .ys-pill{display:inline-flex;align-items:center;font-weight:600;padding:.75em 1.4em;border-radius:999px;background:#e7b354;color:#080b14;box-shadow:0 6px 24px #0004;transition:background .2s}
+.ys-links .ys-pill:hover{background:#f4c874}
+.ys-links button.ys-text{display:inline-flex;align-items:center;gap:.65em;min-height:44px;padding:0;border:0;background:none;box-shadow:none;color:#fff;font-weight:600}
+.ys-links button.ys-text:hover{background:none;color:#fff}
+.ys-links .ys-text span{font:1.5em/1 var(--sans);color:var(--gold);transition:transform .25s}
+.ys-links .ys-text:hover span{transform:translateX(4px)}
+@media(max-width:1000px){.ys-links .ys-pill{padding:.75em 1.08em}}
+@media(max-width:355px),(max-height:519px){.ys-links .ys-pill{padding:.67em .94em}}
+.ys-nav nav button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.ys-nav nav button:hover{color:var(--gold)}
+/* Contact dialog */
+.ys-modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#050912b3;backdrop-filter:blur(6px);animation:ys-fade .2s}
+.ys-dialog{position:relative;width:min(88vw,380px);padding:34px 34px 30px;border:1px solid #ffffff1f;border-radius:18px;background:#111c31;box-shadow:0 30px 80px #000a;text-align:left;font-family:var(--sans)}
+.ys-dialog .ys-label:before{display:none}
+.ys-mail{display:block;margin:16px 0 14px;font-size:clamp(17px,4.4vw,20px);font-weight:500;color:#fff;word-break:break-all}
+.ys-mail:hover{color:var(--gold)}
+.ys-out{display:inline-flex;gap:.5em;align-items:center;font-weight:600;color:#fff}
+.ys-out span{color:var(--gold);transition:transform .25s}.ys-out:hover span{transform:translateX(4px)}
+.ys-close{position:absolute;top:12px;right:14px;width:36px;height:36px;border:0;background:none;color:#ffffffa6;font-size:26px;line-height:1;cursor:pointer}
+.ys-close:hover{color:#fff}
+@keyframes ys-fade{from{opacity:0}}
+/* Longer timeline copy: slightly smaller text, kept clear of the globe */
+@media(min-width:760px) and (min-height:641px){.ys-story p{max-width:46em;font-size:clamp(15px,min(1.3vw,2.05svh),19px);line-height:1.6}}
+@media(max-width:759px) and (min-height:520px){.ys-story p{font-size:clamp(12px,1.62svh,15px);line-height:1.45}}
+.ys-dialog:focus{outline:none}
