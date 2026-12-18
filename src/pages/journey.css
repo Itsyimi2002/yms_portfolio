@@ -1,15 +1,15 @@
-body:has(.ys),body:has(.ys-about){margin:0;background:#faf8f3}
-.ys,.ys-about{--gold:#ffcc76;--ink:#09111f;color:#f9f7f1;background:var(--ink);font:16px/1.55 'Avenir Next','Helvetica Neue',Arial,sans-serif}
+body:has(.ys),body:has(.ys-about){margin:0;background:#faf7f2}
+.ys,.ys-about{--gold:#f4c874;--ink:#0b1220;color:#fff;background:var(--ink);font:16px/1.55 'Inter','Helvetica Neue',Arial,sans-serif}
 .ys *,.ys-about *{box-sizing:border-box}
 .ys a,.ys-about a,.ys button,.ys-about button{font:inherit;background:none;border:none;color:inherit;text-decoration:none;cursor:pointer;padding:0;transition:color .2s}
 .ys :is(a,button):hover,.ys-about :is(a,button):hover,.ys [aria-current],.ys-about [aria-current],.ys-lang [aria-pressed=true],.ys-logo span,.ys h1 span,.ys-about h1 span{color:var(--gold)}
-.ys h1,.ys h2,.ys h3,.ys-about h1{font-family:Georgia,'Times New Roman','Songti SC',serif;margin:0;font-weight:normal;line-height:1.09;letter-spacing:-.038em}
+.ys h1,.ys h2,.ys h3,.ys-about h1{font-family:'EB Garamond',Georgia,'Times New Roman','Songti SC',serif;margin:0;font-weight:normal;line-height:1.09;letter-spacing:-.038em}
 .ys-journey{height:calc(100svh + var(--steps)*76svh)}
-.ys-stage{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 72% 43%,#11243d,transparent 53%),#080f1c}
+.ys-stage{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 72% 43%,#11243d,transparent 53%),#080b14}
 .ys-stage:before{content:'';position:absolute;inset:0;z-index:-1;opacity:.38;background-image:radial-gradient(#b3c9e2 .7px,transparent 1px),radial-gradient(#7b99bc .55px,transparent 1px),radial-gradient(#fff .6px,transparent 1px);background-position:0 0,48px 89px,90px 21px;background-size:179px 163px,103px 117px,291px 237px;mask-image:linear-gradient(110deg,transparent,#000)}
 .ys-nav,.ys-foot,.ys-rail,.ys-links,.ys-paper footer,.ys-nav nav,.ys-lang{display:flex;align-items:center}
 .ys-nav{position:relative;z-index:3;margin:auto;width:86%;height:clamp(60px,10svh,96px);gap:3.5vw;font-size:15px}
-.ys-nav .ys-logo{font:bold 26px Georgia,serif;letter-spacing:-1px;margin-right:auto}
+.ys-nav .ys-logo{font:bold 26px 'EB Garamond',Georgia,serif;letter-spacing:-1px;margin-right:auto}
 .ys-nav nav{gap:2.5vw}
 .ys-lang{gap:9px;color:#788595;font-size:13px}
 .ys-lang button{color:white}
@@ -21,7 +21,7 @@ body:has(.ys),body:has(.ys-about){margin:0;background:#faf8f3}
 .ys-label:before{content:'';display:inline-block;width:34px;height:1px;background:currentColor;vertical-align:middle;margin-right:15px}
 .ys-intro h1{font-size:min(8.55vw,15svh);margin:2vh 0;letter-spacing:-.06em}
 .ys-intro p,.ys-story p{font-size:clamp(18px,1.65vw,28px);line-height:1.45;max-width:24em;margin:0;color:#e3e8ef;text-wrap:pretty}
-.ys-meta{margin-top:1.6vh;font-size:clamp(14px,1.04vw,18px);color:#acbbce}
+
 .ys-links{gap:30px;margin-top:5vh;font-weight:600;font-size:15px}
 .ys-links button{padding:12px 21px;border:1px solid var(--gold);color:var(--gold);border-radius:4px}
 .ys-links button:hover{background:var(--gold);color:var(--ink)}
@@ -35,12 +35,12 @@ body:has(.ys),body:has(.ys-about){margin:0;background:#faf8f3}
 .ys-foot{position:absolute;bottom:4%;left:7%;width:86%;gap:20px;font-size:10px;color:#b5c2d1}
 .ys-foot i{height:1px;background:#ffffff30;flex:1}
 .ys-foot b{height:100%;background:var(--gold);display:block;transition:width .3s}
-.ys-paper{color:var(--ink);background:#faf8f3;padding:8vw 9% 3vw;--gold:#8b5816}
+.ys-paper{color:var(--ink);background:#faf7f2;padding:8vw 9% 3vw;--gold:#8a5a0a}
 .ys-paper h2{font-size:clamp(40px,5vw,84px);margin:16px 0 44px}
 .ys-grid{display:grid;grid-template-columns:1fr 1fr;gap:50px 4vw;margin-bottom:9vw}
 .ys-grid img{width:100%;aspect-ratio:1.85;object-fit:cover;display:block;margin-bottom:20px}
 .ys-grid h3{font-size:clamp(24px,2.3vw,41px);margin-top:9px}
-.ys-paper .ys-note{display:flex;border-top:1px solid #b9bbc0;padding:24px 0;font:clamp(19px,2vw,31px) Georgia,serif;align-items:center;gap:2vw}
+.ys-paper .ys-note{display:flex;border-top:1px solid #b9bbc0;padding:24px 0;font:clamp(19px,2vw,31px) 'EB Garamond',Georgia,serif;align-items:center;gap:2vw}
 .ys-note small{min-width:102px}
 .ys-note span{margin-left:auto}
 .ys-paper footer{justify-content:space-between;margin-top:9vw;font-size:13px}
@@ -63,7 +63,7 @@ body:has(.ys),body:has(.ys-about){margin:0;background:#faf8f3}
 .ys-intro .ys-label:before{display:none}
 .ys-intro h1{font-size:min(16vw,8.8svh);margin:1svh 0}
 .ys-intro p,.ys-story p{margin:auto;font-size:clamp(14px,2svh,19px);line-height:1.42}
-.ys-meta{font-size:clamp(11px,1.6svh,14px);margin:1.2svh auto}
+
 .ys-links{margin-top:2.9svh;justify-content:center;font-size:13px;gap:24px}
 .ys-story{width:91%;left:4.5%}.ys-story h2{font-size:min(7.3vw,3.9svh);margin:1.1svh auto}
 .ys-story p{max-width:30em}
@@ -79,3 +79,26 @@ body:has(.ys),body:has(.ys-about){margin:0;background:#faf8f3}
 @media(prefers-reduced-motion:reduce){.ys *{transition:none!important}}
 @media(max-width:355px){.ys-nav nav{gap:2.6vw}.ys-nav .ys-logo{font-size:17px}.ys-nav{font-size:12px}.ys-lang{font-size:11px}}
 @media(max-width:759px) and (min-height:511px) and (max-height:519px){.ys-intro{left:4%;width:43%;top:51%;text-align:left;transform:translateY(-50%)}.ys-story{left:46%;width:50%;top:23%}}
+@font-face{font-family:'EB Garamond';src:url('./eb-garamond.woff2') format('woff2');font-weight:400 800;font-display:swap}
+@font-face{font-family:Inter;src:url('./inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
+.ys :is(h1,h2,h3),.ys-about h1{font-weight:600;letter-spacing:-.015em;line-height:1.15}
+.ys-nav .ys-logo{letter-spacing:-.015em;font-weight:600}
+.ys-intro .ys-label:before{display:none}
+.ys-label,.ys-foot,.ys-paper small{font-family:Inter,sans-serif;letter-spacing:.14em}
+.ys-intro .ys-label{font-size:12.8px}
+.ys-intro h1{font-size:clamp(40px,6vw,74px);margin:16px 0 8px}
+.ys-intro p{font-size:clamp(16.8px,2vw,20.8px);color:rgb(255 255 255/.92);line-height:1.6;max-width:46ch}
+.ys-links{gap:14px;margin-top:32px;font-size:15.2px}
+.ys-links :is(button,a){font-weight:600;padding:.75em 1.4em;border:1.5px solid #ffffff8c;border-radius:999px;color:#fff;box-shadow:0 6px 24px #0004;transition:background .2s,color .2s}
+.ys-links button{background:#e7b354;color:#080b14;border-color:#e7b354}
+.ys-links button:hover{color:#080b14;background:#f4c874}
+.ys-links a:hover{color:white;background:#ffffff20}
+@media(max-width:1000px){.ys-links{font-size:13px;gap:10px}.ys-links :is(button,a){padding:.75em 1.08em}}
+@media(max-width:759px),(max-height:519px){
+.ys-intro h1{font-size:min(14vw,7.8svh);margin:1svh 0}
+.ys-intro p{font-size:clamp(13px,1.96svh,17px);line-height:1.45;max-width:36ch}
+.ys-intro .ys-label{font-size:10px}.ys-links{margin-top:2.3svh}
+}
+@media(max-width:355px),(max-height:519px){.ys-links{font-size:11.5px;gap:8px}.ys-links :is(button,a){padding:.67em .94em}}
+@media(max-height:519px){.ys-intro h1{font-size:11svh}.ys-intro p{font-size:3.6svh}}
+.ys-story .ys-label{text-transform:none;letter-spacing:.08em;font-size:clamp(12px,1.1vw,16px)}

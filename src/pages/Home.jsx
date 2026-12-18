@@ -24,8 +24,8 @@ export function useLanguage(){
 }
 export function Header({zh,toggle,about=false}){
   return <header className="ys-nav">
-    <Link className="ys-logo" to="/">Yimi Shao<span>.</span></Link>
-    <nav><Link to="/" aria-current={!about?'page':undefined}>{zh?'首页':'Home'}</Link>
+    <Link className="ys-logo" to="/" onClick={()=>window.scrollTo(0,0)}>Yimi Shao</Link>
+    <nav><Link to="/" onClick={()=>window.scrollTo(0,0)} aria-current={!about?'page':undefined}>{zh?'首页':'Home'}</Link>
       <Link to="/projects">{zh?'项目':'Work'}</Link><Link to="/blog">{zh?'文章':'Blog'}</Link>
       <Link to="/about" aria-current={about?'page':undefined}>{zh?'关于':'About'}</Link>
       <a href="https://www.linkedin.com/in/yimi-shao/">{zh?'联系':'Contact'}</a></nav>
@@ -36,27 +36,35 @@ function useJourney(root,setIndex){
   useEffect(()=>{
     const host=root.current,stage=host.querySelector('.ys-stage'),globe=host.querySelector('.ys-planet'),intro=host.querySelector('.ys-intro'),story=host.querySelector('.ys-story')
     const motion=matchMedia('(prefers-reduced-motion: reduce)')
-    let settle=0,rest=false,progress=0,frame=0,previous=-1,lastTime=0,phase=0,visible=true
+    let settle=0,rest=false,progress=-1,previousTime=0,frame=0,previous=-1,lastTime=0,phase=0,visible=true
     const request=()=>{if(!frame&&visible)frame=requestAnimationFrame(render)}
     const map=earth(...globe.querySelectorAll('canvas'),request)
     function render(now){
       frame=0
       const rect=host.getBoundingClientRect(),h=stage.clientHeight,w=stage.clientWidth
       const target=clamp(-rect.top/(rect.height-h))*stages.length
-      if(rest&&!motion.matches){
-        const goal=Math.round(target)
-        progress+=(goal-progress)*.16
-        if(Math.abs(goal-progress)>.001)request()
-        else progress=goal
-      }else progress=target
+      // Follow the scroll continuously, then ease to the nearest stop.
+      const dt=Math.min(48,now-previousTime)
+      previousTime=now
+      const goal=motion.matches||rest?Math.round(target):target
+      if(progress<0||motion.matches||Math.abs(goal-progress)<.001)progress=goal
+      else {
+        progress+=(goal-progress)*(1-Math.exp(-dt/115))
+        request()
+      }
       const p=progress
+      const from=Math.floor(p),to=Math.ceil(p)
+      const f=p-from
+      const travel=from!==to&&(from===0||stages[from-1][0]!==stages[to-1][0])
+      const closeUp=p===0?0:!travel?1:from===0?ease(clamp((f-.48)/.52)):ease(clamp((Math.abs(f-.5)-.18)/.32))
+      const zoom=1+5.5*closeUp
       const step=Math.round(p),index=step-1
       if(index!==previous){setIndex(index);previous=index}
       const mobile=w<760&&h>=520,compact=h<520
       const t=motion.matches?Math.round(clamp(p)):ease(clamp(p))
       const start=mobile?Math.min(w*.91,h*.415):Math.min(w*.54,h*.82)
       const end=compact?Math.min(h*.7,w*.4):Math.min(h*.43,w*.83)
-      const size=start+(end-start)*t
+      const size=start+(end*(.78+.22*closeUp)-start)*t
       const x0=mobile?w*.5:w*.735,y0=mobile?h*.316:h*.514
       const x=x0+((compact?w*.25:w*.5)-x0)*t,y=y0+((compact?h*.52:h*.294)-y0)*t
       globe.style.cssText='width:'+size+'px;height:'+size+'px;transform:translate3d('+(x-size/2)+'px,'+(y-size/2)+'px,0)'
@@ -67,16 +75,15 @@ function useJourney(root,setIndex){
       story.style.opacity=motion.matches?1:clamp((.5-Math.abs(offset))*4)
       story.style.transform='translateY('+(motion.matches?0:-offset*78)+'px)'
       const city=stages[index]?.[0]??-1
-      const from=Math.floor(p),to=Math.ceil(p)
       const point=i=>i===0?[95+phase,24]:cities[stages[i-1][0]]
       const [a,b]=point(from),[c,d]=point(to)
-      const u=motion.matches?Math.round(p-from):ease(clamp((p-from-.13)/.74))
-      const delta=((c-a+540)%360)-180
+      const u=ease(clamp((f-.24)/.52))
+      const delta=((c-a+900)%360)-180
       if(!motion.matches&&p===0&&(!lastTime||now-lastTime>(map.slow?90:33))){
-        phase=16*Math.sin(now/17000);lastTime=now
+        phase+=Math.min(100,now-lastTime)*.00065;phase%=360;lastTime=now
       }
       if(!motion.matches&&p===0)request()
-      map.draw(a+delta*u,b+(d-b)*u+(Math.abs(delta)>40?11*Math.sin(PI*u):0),city)
+      map.draw(a+delta*u,b+(d-b)*u+(Math.abs(delta)>40?11*Math.sin(PI*u):0),city,zoom)
     }
     const PI=Math.PI
     const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)request();else{cancelAnimationFrame(frame);frame=0}})
@@ -105,14 +112,13 @@ export default function Home(){
         <Header {...{zh,toggle}}/>
         <div className="ys-planet" aria-hidden="true"><canvas/><canvas/></div>
         <div className="ys-intro">
-          <div className="ys-label">{t('Energy, industry & climate','能源、工业与气候')}</div>
-          <h1>{t('Yimi Shao','邵轶茗')}<span>.</span></h1>
-          <p>{t('I study how energy prices and technology shape the cost of cutting industrial emissions.','我研究能源价格与技术选择如何影响工业减排的成本。')}</p>
-          <div className="ys-meta">{t('Heavy industry decarbonization at RMI · Beijing','落基山研究所（RMI） · 工业脱碳研究 · 北京')}</div>
-          <div className="ys-links"><button onClick={()=>go(1)}>{t('Explore my journey','探索我的经历')} ↓</button><a href="#work">{t('View work','查看项目')} →</a></div>
+          <div className="ys-label">{t('Environment, energy & industry','环境、能源与工业')}</div>
+          <h1>{t('Yimi Shao','邵轶茗')}</h1>
+          <p>{t('I use maps, data and economic analysis to explore how cities and industries can respond to climate change.','我结合地图、数据与经济分析，探索城市与工业如何应对气候变化。')}</p>
+          <div className="ys-links"><button onClick={()=>go(1)}>{t('Explore my journey','探索我的经历')}</button><a href="#work">{t('View my work','查看项目')}</a></div>
         </div>
         <div className="ys-story" aria-live="polite">
-          <div className="ys-label">{zh?row[1].replace('NOW','至今'):row[1]}　/　{place[zh?3:2]}</div>
+          <div className="ys-label">{zh?row[1].replace('NOW','至今'):row[1]}　/　{zh?place[3]+'，'+['中国','英国','美国','中国'][city]:place[2]+', '+['CN','UK','US','CN'][city]}</div>
           <h2>{row[zh?3:2]}</h2><p>{row[zh?5:4]}</p>
         </div>
         {index>=0&&<div className="ys-rail">
